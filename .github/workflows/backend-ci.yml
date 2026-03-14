@@ -24,8 +24,5 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: gradlew に実行権限を付与 (Windows環境からのPush対策)
-      run: chmod +x gradlew
-
     - name: Gradleでビルドとテストを実行
       run: ./gradlew build
