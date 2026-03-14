@@ -25,4 +25,4 @@ jobs:
         distribution: 'temurin'
 
     - name: Gradleでビルドとテストを実行
-      run: gradlew build
+      run: gradle build
