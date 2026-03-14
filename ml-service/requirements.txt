@@ -3,3 +3,4 @@ uvicorn
 pandas
 scikit-learn
 requests
+google-cloud-aiplatform#GCP AI Platform SDK
