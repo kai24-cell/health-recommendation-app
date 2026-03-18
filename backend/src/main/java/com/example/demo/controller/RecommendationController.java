@@ -32,7 +32,7 @@ public class RecommendationController {
         userProfileMap.put("allergies", userProfile.getAllergies());
         userProfileMap.put("monthlyBudget", userProfile.getMonthlyBudget());
 
-        String productfilename = "products.json";// It need json file at resources/json.
+        String productfilename = "shampoo_db.json";// It need json file at resources/json.
         /*
          * I think the format of json file is like this.
          * [
