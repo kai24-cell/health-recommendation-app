@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.UserProfileDto;
+import com.example.demo.service.AiAnalysisService;
 import com.example.demo.service.ProductImportService;
 import com.example.demo.service.UserService;
 
@@ -19,10 +20,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class RecommendationController {
     private final ProductImportService productImportService;
     private final UserService userService;
+    private final AiAnalysisService aiAnalysisService;
 
-    public RecommendationController(ProductImportService productImportService, UserService userService) {
+    public RecommendationController(ProductImportService productImportService, UserService userService,
+            AiAnalysisService aiAnalysisService) {
         this.productImportService = productImportService;
         this.userService = userService;
+        this.aiAnalysisService = aiAnalysisService;
     }
 
     @PostMapping
@@ -59,6 +63,20 @@ public class RecommendationController {
 
         List<Map<String, Object>> allProducts = productImportService.loadProductsFromJson(productfilename);
         return userService.getRecommendations(userProfileMap, allProducts);
+    }
+
+    public Map<String, String> getAiReason(@RequestBody Map<String, Object> requestData) {
+        String itemName = (String) requestData.get("itemName");
+        String skinType = (String) requestData.get("skinType");
+        int moistureLevel = (int) requestData.get("moistureLevel");
+
+        String reason = aiAnalysisService.getRecommendationReason(itemName, skinType, moistureLevel);
+
+        Map<String, String> response = new HashMap<>();
+        response.put("reason", reason);
+
+        return response;
+        // AI output send frontend(detail.html)
     }
 
 }
