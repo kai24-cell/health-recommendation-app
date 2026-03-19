@@ -11,12 +11,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @RestController
 @RequestMapping("/api/recommendations")
+@CrossOrigin(origins = "${frontend.url}")
 public class RecommendationController {
     private final ProductImportService productImportService;
     private final UserService userService;
@@ -30,53 +33,62 @@ public class RecommendationController {
     }
 
     @PostMapping
-    public List<Map<String, Object>> getRecommendations(@RequestBody UserProfileDto userProfile) {
+    public ResponseEntity<List<Map<String, Object>>> getRecommendations(@RequestBody UserProfileDto userProfile) {
 
-        Map<String, Object> userProfileMap = new HashMap<>();
-        userProfileMap.put("allergies", userProfile.getAllergies());
-        userProfileMap.put("monthlyBudget", userProfile.getMonthlyBudget());
+        try {
+            Map<String, Object> userProfileMap = new HashMap<>();
+            userProfileMap.put("allergies", userProfile.getAllergies());
+            userProfileMap.put("monthlyBudget", userProfile.getMonthlyBudget());
 
-        String productfilename = "shampoo_db.json";// It need json file at resources/json.
-        /*
-         * I think the format of json file is like this.
-         * [
-         * {
-         * "name": "A",
-         * "ingredients": ["water"],
-         * "price": 2000,
-         * "replacementIntervalMonths": 1
-         * },
-         * {
-         * "name": "B",
-         * "ingredients": ["water"],
-         * "price": 2000,
-         * "replacementIntervalMonths": 1
-         * },
-         * {
-         * "name": "C",
-         * "ingredients": ["water"],
-         * "price": 2000,
-         * "replacementIntervalMonths": 1
-         * }
-         * ]
-         */
+            String productfilename = "shampoo_db.json";// It need json file at resources/json.
+            /*
+             * I think the format of json file is like this.
+             * [
+             * {
+             * "name": "A",
+             * "ingredients": ["water"],
+             * "price": 2000,
+             * "replacementIntervalMonths": 1
+             * },
+             * {
+             * "name": "B",
+             * "ingredients": ["water"],
+             * "price": 2000,
+             * "replacementIntervalMonths": 1
+             * },
+             * {
+             * "name": "C",
+             * "ingredients": ["water"],
+             * "price": 2000,
+             * "replacementIntervalMonths": 1
+             * }
+             * ]
+             */
 
-        List<Map<String, Object>> allProducts = productImportService.loadProductsFromJson(productfilename);
-        return userService.getRecommendations(userProfileMap, allProducts);
+            List<Map<String, Object>> allProducts = productImportService.loadProductsFromJson(productfilename);
+            List<Map<String, Object>> recommendations = userService.getRecommendations(userProfileMap, allProducts);
+            return ResponseEntity.ok(recommendations);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
     @PostMapping("/reason")
-    public Map<String, String> getAiReason(@RequestBody Map<String, Object> requestData) {
-        String itemName = (String) requestData.get("itemName");
-        String skinType = (String) requestData.get("skinType");
-        int moistureLevel = (int) requestData.get("moistureLevel");
+    public ResponseEntity<Map<String, String>> getAiReason(@RequestBody Map<String, Object> requestData) {
+        try {
+            String itemName = (String) requestData.get("itemName");
+            String skinType = (String) requestData.get("skinType");
+            int moistureLevel = (int) requestData.get("moistureLevel");
 
-        String reason = aiAnalysisService.getRecommendationReason(itemName, skinType, moistureLevel);
+            String reason = aiAnalysisService.getRecommendationReason(itemName, skinType, moistureLevel);
 
-        Map<String, String> response = new HashMap<>();
-        response.put("reason", reason);
+            Map<String, String> response = new HashMap<>();
+            response.put("reason", reason);
 
-        return response;
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
         // AI output send frontend(detail.html)
     }
 
