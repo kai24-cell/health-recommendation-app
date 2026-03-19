@@ -65,6 +65,7 @@ public class RecommendationController {
         return userService.getRecommendations(userProfileMap, allProducts);
     }
 
+    @PostMapping("/reason")
     public Map<String, String> getAiReason(@RequestBody Map<String, Object> requestData) {
         String itemName = (String) requestData.get("itemName");
         String skinType = (String) requestData.get("skinType");
