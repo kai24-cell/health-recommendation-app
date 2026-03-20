@@ -26,10 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // バックエンドに渡すJSONデータの作成
             const requestData = {
-                budget: parseInt(budget) || 0,
+                monthlyBudget: parseInt(budget) || 0,
                 allergies: allergies || "なし",
-                skin_type: skinType,
-                moisture_level: parseInt(moisture) || 0
+                skinType: skinType,
+                moistureLevel: parseInt(moisture) || 0
             };
 
             console.log("バックエンドへ送信するデータ:", requestData);
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // --- ここからバックエンド通信（Fetch API） ---
             try {
                 // ※ URLはバックエンド側の設定に合わせて後で山田さん達が修正してくれます
-                const response = await fetch('/api/recommend', {
+                const response = await fetch('/api/recommendations', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(requestData)
@@ -64,14 +64,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.location.pathname.includes('detail')) {
         const savedData = localStorage.getItem('recommendResult');
         if (savedData) {
-            const data = JSON.parse(savedData);
+            const dataArray = JSON.parse(savedData);
+            const data = dataArray[0];
             
             // HTMLのIDを指定して、バックエンドから来た文字を流し込む
             if(document.getElementById('display-name')) {
                 document.getElementById('display-name').textContent = data.name || "推奨アイテム";
             }
             if(document.getElementById('display-price')) {
-                document.getElementById('display-price').textContent = data.Price || "---";
+                document.getElementById('display-price').textContent = data.price || "---";
             }
             if(document.getElementById('display-ingredients')) {
                 document.getElementById('display-ingredients').textContent = data.ingredients || "成分情報なし";
