@@ -9,7 +9,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SkinType {
-    ANCE("Ance", "ニキビ、肌荒れ"),
+    ACNE("Acne", "ニキビ、肌荒れ"),
     DRYNESS("Dryness", "乾燥、つっぱり"),
     OILINESS("Oiliness", "皮脂、てかり"),
     REDNESS("Redness", "赤み、敏感肌"),
