@@ -1,5 +1,5 @@
-from fastapi import FastAPI
-from gemini_api import get_recommend_reason # さっき作った関数を呼び出す
+from fastapi import FastAPI, UploadFile, File
+from gemini_api import get_recommend_reason, analyze_skin_image # 画像解析関数を追加でインポート
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -7,22 +7,37 @@ app = FastAPI()
 # データの受け取り形式を定義
 class Item(BaseModel):
     item_name: str
-    skin_type: str  # 例: "乾燥肌", "脂性肌"
-    moisture_level: int  # 例: 20 (水分量%)
+    skin_type: str  
+    moisture_level: int  
 
 @app.post("/recommend")
 def recommend(item: Item):
-    # ここを書き換え！
-    # 受け取った肌質(item.skin_type)や水分量(item.moisture_level)も一緒にGeminiへ送る
     reason = get_recommend_reason(
         item.item_name, 
         item.skin_type, 
         item.moisture_level
     )
-    
     return {
         "item_name": item.item_name,
-        "skin_type": item.skin_type,         # 確認用にレスポンスに含める
-        "moisture_level": item.moisture_level, # 確認用にレスポンスに含める
+        "skin_type": item.skin_type,         
+        "moisture_level": item.moisture_level, 
         "recommend_reason": reason
+    }
+
+# 👇 ここから新規追加する画像受け取りエンドポイント 👇
+@app.post("/analyze-skin")
+async def analyze_skin(file: UploadFile = File(...)):
+    """
+    カメラ画像をアップロードして、Geminiで解析するAPI
+    """
+    # アップロードされた画像データを非同期で読み込む
+    image_bytes = await file.read()
+    
+    # gemini_api.pyで作った関数に投げて解析結果をもらう
+    analysis_result = analyze_skin_image(image_bytes)
+    
+    return {
+        "filename": file.filename,
+        "status": "success",
+        "analysis_result": analysis_result
     }
