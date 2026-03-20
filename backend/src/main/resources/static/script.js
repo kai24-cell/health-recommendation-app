@@ -13,7 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // 2. 診断画面からバックエンドへデータを送る処理
     const continueBtn = document.querySelector('.btn-primary');
-    if (continueBtn && window.location.pathname.includes('diagnostic')) {
+    if (continueBtn && window.location.pathname.includes('diagonostic')) {
+        continueBtn.removeAttribute('onclick');
         continueBtn.addEventListener('click', async (e) => {
             e.preventDefault(); // デフォルトのボタン動作を止める
 
@@ -46,16 +47,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (response.ok) {
                     const responseData = await response.json();
                     // 受け取った結果をブラウザに一時保存して詳細画面へ渡す
-                    localStorage.setItem('recommendResult', JSON.stringify(responseData));
-                    window.location.href = 'detail.html';
-                } else {
-                    // 通信失敗時は仮の画面遷移（ハッカソン用のセーフティネット）
-                    window.location.href = 'detail.html';
-                }
+                    if(Array.isArray(responseData) && responseData.length > 0) {
+                        localStorage.setItem('recommendResult', JSON.stringify(responseData));
+                        window.location.href = 'detail.html';
+                    } else {
+                        alert("条件に合うシャンプーが0件でした！予算やアレルギーの条件を緩めてみてください。");
+                        //window.location.href = 'detail.html';
+                    }
+                }else{
+                    alert("バックエンドでエラーが起こりました。"+"ステータス"+response.status);
+                    }
+                
             } catch (error) {
                 console.error("通信エラー:", error);
                 // バックエンドが立ち上がっていない時のための仮遷移
-                window.location.href = 'detail.html';
             }
         });
     }

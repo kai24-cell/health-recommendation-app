@@ -34,7 +34,7 @@ public class RecommendationController {
 
     @PostMapping
     public ResponseEntity<List<Map<String, Object>>> getRecommendations(@RequestBody UserProfileDto userProfile) {
-
+        System.out.println("Received user profile: " + userProfile);
         try {
             Map<String, Object> userProfileMap = new HashMap<>();
             userProfileMap.put("allergies", userProfile.getAllergies());
@@ -71,6 +71,7 @@ public class RecommendationController {
             List<Map<String, Object>> recommendations = userService.getRecommendations(userProfileMap, allProducts);
             return ResponseEntity.ok(recommendations);
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.internalServerError().build();
         }
     }
