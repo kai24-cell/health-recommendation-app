@@ -8,4 +8,7 @@ Project概要
 
 
 Docker起動コマンド
-docker compose up -d
+docker compose up --build
+
+ローカル検索
+http://localhost:8085/diagonostic.html

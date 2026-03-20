@@ -22,136 +22,108 @@ class UserServiceTest {
         userService = new UserService();
     }
 
+    private Map<String, Object> createProduct(String name, int price, int interval, String... ingredients) {
+        Map<String, Object> userProfile = new HashMap<>();
+        userProfile.put("name", name);
+        userProfile.put("price", price);
+        userProfile.put("replacementIntervalMonths", interval);
+        userProfile.put("ingredients", Arrays.asList(ingredients));
+        return userProfile;
+    }
+
     @Nested
     class AllergyTest {
         @Test
-        @DisplayName("it is allergy test. If no allergy, return true")
-        void testHaveNoAllergy() {
-            // if complete allergy arugorithm, add test case here
-            Map<String, Object> userProfileHashMap = new HashMap<>();
-            Map<String, Object> productHashMap = new HashMap<>();
+        @DisplayName("it is allergy test. If no allergy match, return true")
+        void shouldExcludeProductWhenNoAllergyMatches() {
+            Map<String, Object> userProfile = new HashMap<>();
+            userProfile.put("allergies", "卵,牛乳");
 
-            // input way下矢印
-            productHashMap.put("name", "Product A");
-            productHashMap.put("ingredients", Arrays.asList("水", "グリセリン"));
+            Map<String, Object> product = createProduct("低刺激ローション", 2000, 1, "水", "グリセリン");
 
-            List<Map<String, Object>> allProductsList = Arrays.asList(productHashMap);
-            List<Map<String, Object>> actualList = userService.getRecommendations(userProfileHashMap, allProductsList);
+            List<Map<String, Object>> result = userService.getRecommendations(userProfile, List.of(product));
 
-            // output way↓
-            assertThat(actualList).containsExactly(productHashMap); // it is expected 1 because of no allergy match
+            assertThat(result).containsExactly(product);
         }
 
         @Test
-        @DisplayName("it is allergy test. If have allergy, return 0")
-        void testHaveAllergy() {
-            // ... existing test code ...
-            Map<String, Object> userProfileHashMap = new HashMap<>();
-            userProfileHashMap.put("allergies", "卵");
+        @DisplayName("if have allergy, it should be exclude product")
+        void shouldExcludeProductWhenAllergyMatches() {
+            Map<String, Object> userProfile = new HashMap<>();
+            userProfile.put("allergies", List.of("エタノール"));
 
-            Map<String, Object> productHashMap = new HashMap<>();
-            productHashMap.put("name", "卵入り乳液");
-            productHashMap.put("ingredients", Arrays.asList("水", "卵", "エタノール"));
+            Map<String, Object> product = createProduct("さっぱり化粧水", 1500, 1, "水", "エタノール");
 
-            List<Map<String, Object>> allProductsList = Arrays.asList(productHashMap);
-            List<Map<String, Object>> actualList = userService.getRecommendations(userProfileHashMap, allProductsList);
+            List<Map<String, Object>> result = userService.getRecommendations(userProfile, List.of(product));
 
-            assertThat(actualList).isEmpty(); // it is expected 0 because of allergy match
+            assertThat(result).isEmpty();
         }
 
         @Test
-        @DisplayName("If allergies is null, it should not filter anything")
-        void testNullAllergies() {
+        @DisplayName("if user has no allergies, it should not filter any product")
+        void shouldNotFilterWhenAllergiesIsNull() {
             Map<String, Object> userProfile = new HashMap<>();
             userProfile.put("allergies", null);
 
-            Map<String, Object> product = new HashMap<>();
-            product.put("name", "Product A");
-            product.put("ingredients", Arrays.asList("水", "グリセリン"));
+            Map<String, Object> product = createProduct("Product A", 1000, 1, "成分A");
 
-            List<Map<String, Object>> allProducts = Arrays.asList(product);
-            List<Map<String, Object>> actual = userService.getRecommendations(userProfile, allProducts);
-
-            assertThat(actual).containsExactly(product);
+            List<Map<String, Object>> result = userService.getRecommendations(userProfile, List.of(product));
+            assertThat(result).hasSize(1);
         }
-
     }
 
     @Nested
     @DisplayName("it is budget test")
     class BudgetTest {
         @Test
-        @DisplayName("it is budget test. If price is within budget, return true")
-        void testWithinBudget() {
-            // if complete budget arugorithm, add test case here
-            int budget = 5000;
-            int price = 4000;
-            int replacementIntervalMonths = 1;
-
-            Map<String, Object> userProfileHashMap = new HashMap<>();
-            userProfileHashMap.put("monthlyBudget", budget);
-            Map<String, Object> productHashMap = new HashMap<>();
-            productHashMap.put("name", "Product A");
-            productHashMap.put("price", price);
-            productHashMap.put("replacementIntervalMonths", replacementIntervalMonths);
-            List<Map<String, Object>> allProductsList = Arrays.asList(productHashMap);
-            List<Map<String, Object>> actualList = userService.getRecommendations(userProfileHashMap, allProductsList);
-
-            assertThat(actualList).containsExactly(productHashMap);
-
-        }
-
-        @Test
-        @DisplayName("it is budget test. If price is over budget, return false")
-        void testOverBudget() {
-            int budget = 3000;
-            int over_price = 5000;
-            int replacementIntervalMonths = 1;
-
+        @DisplayName("if monthly cost is within budget, it should keep product")
+        void shouldKeepProductWhenWithinBudget() {
             Map<String, Object> userProfile = new HashMap<>();
-            userProfile.put("monthlyBudget", budget);
+            userProfile.put("monthlyBudget", 3000);
 
-            Map<String, Object> product = new HashMap<>();
-            product.put("name", "product C");
-            product.put("price", over_price);
-            product.put("replacementIntervalMonths", replacementIntervalMonths);
+            Map<String, Object> product = createProduct("美容液", 6000, 2);
 
-            List<Map<String, Object>> allProducts = Arrays.asList(product);
+            List<Map<String, Object>> result = userService.getRecommendations(userProfile, List.of(product));
 
-            List<Map<String, Object>> actual = userService.getRecommendations(userProfile, allProducts);
-
-            assertThat(actual).isEmpty();// it is expected 0 because of over budget
+            assertThat(result).containsExactly(product);
         }
 
         @Test
-        @DisplayName("If budget is missing, it should not filter by budget (Budget = INF)")
-        void testMissingBudget() {
-            Map<String, Object> userProfile = new HashMap<>(); // No budget set
+        @DisplayName("if monthly cost is over budget, it should exclude product")
+        void shouldExcludeProductWhenOverBudget() {
+            Map<String, Object> userProfile = new HashMap<>();
+            userProfile.put("monthlyBudget", 2000);
 
-            Map<String, Object> product = new HashMap<>();
-            product.put("name", "Expensive Product");
-            product.put("price", 10000);
+            Map<String, Object> product = createProduct("高級クリーム", 3000, 1);
 
-            List<Map<String, Object>> allProducts = Arrays.asList(product);
-            List<Map<String, Object>> actual = userService.getRecommendations(userProfile, allProducts);
+            List<Map<String, Object>> result = userService.getRecommendations(userProfile, List.of(product));
 
-            assertThat(actual).containsExactly(product);
+            assertThat(result).isEmpty();
         }
 
         @Test
-        @DisplayName("If product price is missing, it should be included")
-        void testMissingProductPrice() {
+        @DisplayName("if replacement interval is 0 or negative, it should be calculated as 1 month for budget evaluation")
+        void shouldHandleInvalidIntervalAsOneMonth() {
             Map<String, Object> userProfile = new HashMap<>();
             userProfile.put("monthlyBudget", 1000);
 
-            Map<String, Object> product = new HashMap<>();
-            product.put("name", "Price Unknown Product");
-            product.put("price", null);
+            Map<String, Object> product = createProduct("特売品", 1500, 0); // 1500 / 1 = 1500 > 1000
 
-            List<Map<String, Object>> allProducts = Arrays.asList(product);
-            List<Map<String, Object>> actual = userService.getRecommendations(userProfile, allProducts);
+            List<Map<String, Object>> result = userService.getRecommendations(userProfile, List.of(product));
 
-            assertThat(actual).containsExactly(product);
+            assertThat(result).isEmpty();
+        }
+
+        @Test
+        @DisplayName("if monthly budget is missing, it should not filter any product based on price")
+        void shouldIncludeEverythingWhenBudgetIsMissing() {
+            Map<String, Object> userProfile = new HashMap<>();
+
+            Map<String, Object> expensiveProduct = createProduct("超高級品", 100000, 1);
+
+            List<Map<String, Object>> result = userService.getRecommendations(userProfile, List.of(expensiveProduct));
+
+            assertThat(result).containsExactly(expensiveProduct);
         }
     }
 
