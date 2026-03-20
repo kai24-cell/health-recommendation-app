@@ -1,15 +1,85 @@
-// ページが読み込まれたら実行する設定
 document.addEventListener('DOMContentLoaded', () => {
     
-    // 診断画面のカード（concern-card）をすべて取得
+     // 1. 診断画面のカード選択の動き（既存）
     const cards = document.querySelectorAll('.concern-card');
 
     // それぞれのカードにクリックされたときの動きを追加
     cards.forEach(card => {
         card.addEventListener('click', () => {
-            // クリックするたびに、緑色の枠線（activeクラス）を付け外しする
-            card.classList.toggle('active');
+            // 他のカードの選択を解除して、クリックしたものだけ選択状態にする
+            cards.forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
         });
     });
+    // 2. 診断画面からバックエンドへデータを送る処理
+    const continueBtn = document.querySelector('.btn-primary');
+    if (continueBtn && window.location.pathname.includes('diagnostic')) {
+        continueBtn.addEventListener('click', async (e) => {
+            e.preventDefault(); // デフォルトのボタン動作を止める
+
+            // 入力値の取得
+            const activeCard = document.querySelector('.concern-card.active');
+            const skinType = activeCard ? activeCard.getAttribute('data-concern') : 'unknown';
+            const budget = document.getElementById('input-budget') ? document.getElementById('input-budget').value : 0;
+            const allergies = document.getElementById('input-allergies') ? document.getElementById('input-allergies').value : "";
+            const moisture = document.getElementById('input-moisture') ? document.getElementById('input-moisture').value : 0;
+
+            // バックエンドに渡すJSONデータの作成
+            const requestData = {
+                budget: parseInt(budget) || 0,
+                allergies: allergies || "なし",
+                skin_type: skinType,
+                moisture_level: parseInt(moisture) || 0
+            };
+
+            console.log("バックエンドへ送信するデータ:", requestData);
+
+            // --- ここからバックエンド通信（Fetch API） ---
+            try {
+                // ※ URLはバックエンド側の設定に合わせて後で山田さん達が修正してくれます
+                const response = await fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (response.ok) {
+                    const responseData = await response.json();
+                    // 受け取った結果をブラウザに一時保存して詳細画面へ渡す
+                    localStorage.setItem('recommendResult', JSON.stringify(responseData));
+                    window.location.href = 'detail.html';
+                } else {
+                    // 通信失敗時は仮の画面遷移（ハッカソン用のセーフティネット）
+                    window.location.href = 'detail.html';
+                }
+            } catch (error) {
+                console.error("通信エラー:", error);
+                // バックエンドが立ち上がっていない時のための仮遷移
+                window.location.href = 'detail.html';
+            }
+        });
+    }
+
+    // 3. 詳細画面でバックエンドからのデータを表示する処理
+    if (window.location.pathname.includes('detail')) {
+        const savedData = localStorage.getItem('recommendResult');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            
+            // HTMLのIDを指定して、バックエンドから来た文字を流し込む
+            if(document.getElementById('display-name')) {
+                document.getElementById('display-name').textContent = data.name || "推奨アイテム";
+            }
+            if(document.getElementById('display-price')) {
+                document.getElementById('display-price').textContent = data.Price || "---";
+            }
+            if(document.getElementById('display-ingredients')) {
+                document.getElementById('display-ingredients').textContent = data.ingredients || "成分情報なし";
+            }
+            if(document.getElementById('display-months')) {
+                document.getElementById('display-months').textContent = data.replacementIntervalMonths || "1";
+            }
+        }
+    }
 
 });
