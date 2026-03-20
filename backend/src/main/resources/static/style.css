@@ -461,3 +461,11 @@ body {
     font-size: 14px;
 }
 .btn-primary { flex: 2; } /* 購入ボタンを大きく */
+
+/* ▼本番のUI崩壊を防ぐ防御壁▼ */
+#display-ingredients {
+    max-height: 80px;      /* 高さを制限して下にはみ出さないようにする */
+    overflow-y: auto;      /* はみ出したらスクロールバーを出す */
+    word-wrap: break-word; /* 途中で改行させる */
+    display: block;        /* スクロールを効かせるためのおまじない */
+}

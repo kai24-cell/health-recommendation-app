@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
         continueBtn.addEventListener('click', async (e) => {
             e.preventDefault(); // デフォルトのボタン動作を止める
 
+            const originalText = continueBtn.textContent;
+            continueBtn.textContent = "診断中...";
+            continueBtn.disabled = true;
+            continueBtn.style.opacity = '0.7';
             // 入力値の取得
             const activeCard = document.querySelector('.concern-card.active');
             const skinType = activeCard ? activeCard.getAttribute('data-concern') : 'unknown';
@@ -25,6 +29,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const allergies = document.getElementById('input-allergies') ? document.getElementById('input-allergies').value : "";
             const moisture = document.getElementById('input-moisture') ? document.getElementById('input-moisture').value : 0;
 
+            const budgetNum = parseInt(budget) || 0;
+            const moistureNum = parseInt(moisture) || 0;
+
+            if(budgetNum <= 0 || moistureNum < 0 || moistureNum > 100) {
+                alert("予算は0以上の数値を、頭皮の水分量は0から100の範囲で入力してください。");
+                continueBtn.textContent = originalText;
+                continueBtn.disabled = false;
+                continueBtn.style.opacity = '1';
+                return;
+            }
             // バックエンドに渡すJSONデータの作成
             const requestData = {
                 monthlyBudget: parseInt(budget) || 0,
@@ -53,14 +67,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         alert("条件に合うシャンプーが0件でした！予算やアレルギーの条件を緩めてみてください。");
                         //window.location.href = 'detail.html';
+                        continueBtn.textContent = originalText;
+                        continueBtn.disabled = false;
+                        continueBtn.style.opacity = '1';
                     }
                 }else{
                     alert("バックエンドでエラーが起こりました。"+"ステータス"+response.status);
+                    continueBtn.textContent = originalText;
+                    continueBtn.disabled = false;
+                    continueBtn.style.opacity = '1';
                     }
                 
             } catch (error) {
                 console.error("通信エラー:", error);
                 // バックエンドが立ち上がっていない時のための仮遷移
+                continueBtn.textContent = originalText;
+                continueBtn.disabled = false;
+                continueBtn.style.opacity = '1';
             }
         });
     }
@@ -87,5 +110,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
-
 });
