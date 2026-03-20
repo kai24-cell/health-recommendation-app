@@ -6,6 +6,8 @@ import lombok.Data;
 public class UserProfileDto {
     private String allergies;
     private Integer monthlyBudget;
+    private String skinType;
+    private Integer moistureLevel;
 }
 // it is dto for user profile,
 // it will be used to receive user input from frontend and pass it to service

@@ -39,6 +39,8 @@ public class RecommendationController {
             Map<String, Object> userProfileMap = new HashMap<>();
             userProfileMap.put("allergies", userProfile.getAllergies());
             userProfileMap.put("monthlyBudget", userProfile.getMonthlyBudget());
+            userProfileMap.put("skinType", userProfile.getSkinType());
+            userProfileMap.put("moistureLevel", userProfile.getMoistureLevel());
 
             String productfilename = "shampoo_db.json";// It need json file at resources/json.
             /*
